@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASA · Rich link test</title>
+  <style>
+    body { margin: 0 auto; max-width: 34rem; padding: 7vh 1.25rem 7rem; font: 1rem/1.55 system-ui,sans-serif; color: #142f4c; background: #f5f8fc }
+    h1 { margin: .25rem 0 1rem; font-size: 2rem }
+    small { font-weight: 650; color: #35628d; letter-spacing: .08em }
+    #status { overflow-wrap: anywhere }
+    button { padding: .8rem 1rem; border: 0; border-radius: .5rem; background: #075bb6; color: white; font: inherit; font-weight: 600; cursor: pointer }
+    button:disabled { opacity: .55; cursor: wait }
+    button.secondary { background: #e2ecf7; color: #143e6c }
+    section { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem }
+  </style>
+</head>
+<body>
+  <main>
+    <small>ASA / ENHANCED CHAT V2</small>
+    <h1>Rich link test</h1>
+    <p>Start a chat and send a greeting. Once the agent replies, tap the preview card and compare it with a plain link.</p>
+    <p id="status" role="status">Loading chat…</p>
+    <section aria-label="Chat controls">
+      <button disabled data-action="launchChat">Launch chat</button>
+      <button disabled class="secondary" data-action="minimizeChat">Minimize</button>
+      <button disabled class="secondary" data-action="showChatButton">Show button</button>
+      <button disabled class="secondary" data-action="hideChatButton">Hide button</button>
+    </section>
+  </main>
+  <script>
+    const report = message => document.getElementById('status').textContent = message;
+    const slow = setTimeout(() => report('Still loading. Check access to the ASA site and messaging service.'), 20000);
+    function failed() {
+      clearTimeout(slow);
+      report('Chat failed to load. Check the network connection and the allowed origin.');
+    }
+    window.addEventListener('onEmbeddedMessagingInitError', failed);
+    window.addEventListener('onEmbeddedMessagingReady', () => {
+      clearTimeout(slow);
+      report('Chat is ready.');
+      document.querySelectorAll('main [data-action]').forEach(button => {
+        button.disabled = false;
+        button.onclick = async () => {
+          try {
+            await embeddedservice_bootstrap.utilAPI[button.dataset.action]();
+          } catch (error) {
+            report(error.message || String(error));
+          }
+        };
+      });
+    });
+    function initEmbeddedMessaging() {
+      try {
+        embeddedservice_bootstrap.settings.language = 'en_US';
+        embeddedservice_bootstrap.init(
+          '00DoB000006U0bp',
+          'ASA',
+          'https://orgfarm-3bc0b7e2e3.test2.my.pc-rnd.site.com/ESWASA1797459032989',
+          { scrt2URL: 'https://orgfarm-3bc0b7e2e3.test2.my.pc-rnd.salesforce-scrt.com' }
+        );
+      } catch (error) {
+        failed();
+        console.error(error);
+      }
+    }
+  </script>
+  <script src="https://orgfarm-3bc0b7e2e3.test2.my.pc-rnd.site.com/ESWASA1797459032989/assets/js/bootstrap.min.js" onload="initEmbeddedMessaging()" onerror="failed()"></script>
+</body>
+</html>
